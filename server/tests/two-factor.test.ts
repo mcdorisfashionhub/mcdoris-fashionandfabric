@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("../src/lib/env", () => ({ getEnv: () => ({ SESSION_SECRET: "x".repeat(40) }) }));
-import { base32Decode, base32Encode, decryptSecret, encryptSecret, hashRecovery, hotp, makeChallenge, newRecoveryCodes, newSecret, normaliseRecovery, otpauthUrl, readChallenge, verifyTotp } from "../../src/lib/two-factor";
-import { codeOnly, secondFactor } from "../../src/lib/two-factor-flow";
+import { base32Decode, base32Encode, decryptSecret, encryptSecret, hashRecovery, hotp, makeChallenge, newRecoveryCodes, newSecret, normaliseRecovery, otpauthUrl, readChallenge, verifyTotp } from "../src/lib/two-factor";
+import { codeOnly, secondFactor } from "../src/lib/two-factor-flow";
 
 // RFC 6238 test secret is the ASCII text 12345678901234567890; the published 6-digit codes at these Unix times:
 const RFC = Buffer.from("12345678901234567890");

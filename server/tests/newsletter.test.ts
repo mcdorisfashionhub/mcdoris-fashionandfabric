@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { markdownToEmailHtml, markdownToText } from "../../src/lib/email/markdown-email";
-import { campaignMessage, confirmSubscriptionMessage, welcomeMessage } from "../../src/lib/email/newsletter-template";
-import { campaignCreate, campaignUpdate, confirmSchema, subscribeSchema } from "../../src/lib/newsletter-schemas";
-import { kindSchemas, publicContent, KEYED_KINDS } from "../../src/lib/content";
-import { DEFAULT_SETTINGS, newsletterSchema, publicSettings } from "../../src/lib/settings";
-import { campaignReady } from "../../src/lib/newsletter";
-import type { IContent } from "../../src/models/Content";
+import { markdownToEmailHtml, markdownToText } from "../src/lib/email/markdown-email";
+import { campaignMessage, confirmSubscriptionMessage, welcomeMessage } from "../src/lib/email/newsletter-template";
+import { campaignCreate, campaignUpdate, confirmSchema, subscribeSchema } from "../src/lib/newsletter-schemas";
+import { kindSchemas, publicContent, KEYED_KINDS } from "../src/lib/content";
+import { DEFAULT_SETTINGS, newsletterSchema, publicSettings } from "../src/lib/settings";
+import { campaignReady } from "../src/lib/newsletter";
+import type { IContent } from "../src/models/Content";
 
 const shop = { name: "McDoris", email: "a@b.co", phones: [], whatsapp: "" };
 

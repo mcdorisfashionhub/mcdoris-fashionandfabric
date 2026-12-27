@@ -1,3 +1,4 @@
+import { requireOrdering } from "@/lib/ordering";
 import { z } from "zod";
 import { assertCsrf } from "@/lib/csrf";
 import { loadCart } from "@/lib/cart";
@@ -12,6 +13,7 @@ const schema = z.object({ shippingAddress: rateAddressSchema }).strict();
 
 /** Shipping options for the current cart and destination. `problem` is set when we cannot price it automatically. */
 export const POST = route(async (req) => {
+  requireOrdering();
   assertCsrf(req);
   await rateLimit("checkout-rates", clientIp(req), 60, 10 * 60);
   const { shippingAddress } = await readJson(req, schema);

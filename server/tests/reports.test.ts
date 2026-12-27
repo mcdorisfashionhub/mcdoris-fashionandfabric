@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { csvCell, csvLine } from "../../src/lib/csv";
-import { parseRange } from "../../src/lib/reports";
-import { can } from "../../src/lib/permissions";
+import { csvCell, csvLine } from "../src/lib/csv";
+import { parseRange } from "../src/lib/reports";
+import { can } from "../src/lib/permissions";
 
 const TZ = "America/New_York";
 describe("report date ranges", () => {

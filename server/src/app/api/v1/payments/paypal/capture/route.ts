@@ -1,3 +1,4 @@
+import { requireOrdering } from "@/lib/ordering";
 import { z } from "zod";
 import { assertCsrf } from "@/lib/csrf";
 import { json, readJson, route } from "@/lib/errors";
@@ -13,6 +14,7 @@ const schema = z.object({ order: z.string().trim().min(3).max(40), token: z.stri
  * Takes the money and confirms the order. Safe to call again. Result: { status: "paid" | "pending" | "failed" | "review" }.
  */
 export const POST = route(async (req) => {
+  requireOrdering();
   assertCsrf(req);
   await rateLimit("paypal-capture", clientIp(req), 30, 60 * 60);
   const { order, token } = await readJson(req, schema);

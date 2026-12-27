@@ -1,3 +1,4 @@
+import { requireOrdering } from "@/lib/ordering";
 import { z } from "zod";
 import { assertCsrf } from "@/lib/csrf";
 import { objectId } from "@/lib/admin-schemas";
@@ -23,6 +24,7 @@ async function loadLine(req: Parameters<typeof loadCart>[0], itemId: string) {
 }
 
 export const PATCH = route(async (req, ctx: Ctx) => {
+  requireOrdering();
   assertCsrf(req);
   await rateLimit("cart-write", clientIp(req), 120, 10 * 60);
   const { itemId } = await ctx.params;
@@ -51,6 +53,7 @@ export const PATCH = route(async (req, ctx: Ctx) => {
 });
 
 export const DELETE = route(async (req, ctx: Ctx) => {
+  requireOrdering();
   assertCsrf(req);
   await rateLimit("cart-write", clientIp(req), 120, 10 * 60);
   const { itemId } = await ctx.params;

@@ -1,3 +1,4 @@
+import { requireOrdering } from "@/lib/ordering";
 import { connectDb } from "@/lib/db";
 import { getEnv } from "@/lib/env";
 import { ApiError, json, route } from "@/lib/errors";
@@ -13,6 +14,7 @@ export const dynamic = "force-dynamic";
  * 2xx = "received, don't resend". 5xx = "try again later".
  */
 export const POST = route(async (req) => {
+  requireOrdering();
   const env = getEnv();
   if (env.PAYMENT_PROVIDER !== "clover") throw new ApiError(404, "NOT_FOUND", "Not found.");
 

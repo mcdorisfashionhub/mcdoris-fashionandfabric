@@ -1,3 +1,4 @@
+import { requireOrdering } from "@/lib/ordering";
 import { z } from "zod";
 import { assertCsrf } from "@/lib/csrf";
 import { parseLang } from "@/lib/catalogue";
@@ -13,6 +14,7 @@ const schema = z.object({ code: z.string().trim().min(1).max(30) }).strict();
 
 /** Apply a coupon code to the cart. The discount is shown in the cart and recalculated at checkout. */
 export const POST = route(async (req) => {
+  requireOrdering();
   assertCsrf(req);
   await rateLimit("coupon-apply", clientIp(req), 20, 10 * 60); // slows down code guessing
   const { code } = await readJson(req, schema);
@@ -32,6 +34,7 @@ export const POST = route(async (req) => {
 });
 
 export const DELETE = route(async (req) => {
+  requireOrdering();
   assertCsrf(req);
   const lang = parseLang(req.nextUrl.searchParams.get("lang"));
   const { cart } = await loadCart(req, false);

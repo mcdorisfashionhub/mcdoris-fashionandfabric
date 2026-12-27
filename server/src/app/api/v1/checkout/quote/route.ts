@@ -1,3 +1,4 @@
+import { requireOrdering } from "@/lib/ordering";
 import { z } from "zod";
 import { assertCsrf } from "@/lib/csrf";
 import { loadCart } from "@/lib/cart";
@@ -14,6 +15,7 @@ const schema = z.object({ shippingAddress: rateAddressSchema.nullable().optional
 
 /** Final totals (items, shipping, tax) for the chosen shipping option. Nothing is created or reserved. */
 export const POST = route(async (req) => {
+  requireOrdering();
   assertCsrf(req);
   await rateLimit("checkout-quote", clientIp(req), 60, 10 * 60);
   const body = await readJson(req, schema);

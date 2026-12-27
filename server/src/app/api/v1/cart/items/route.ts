@@ -1,3 +1,4 @@
+import { requireOrdering } from "@/lib/ordering";
 import { z } from "zod";
 import { assertCsrf } from "@/lib/csrf";
 import { objectId } from "@/lib/admin-schemas";
@@ -19,6 +20,7 @@ const schema = z
   .strict();
 
 export const POST = route(async (req) => {
+  requireOrdering();
   assertCsrf(req);
   await rateLimit("cart-write", clientIp(req), 120, 10 * 60);
   const body = await readJson(req, schema);

@@ -1,13 +1,13 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
-import { addressCreate } from "../../src/lib/account-schemas";
-import { categoryCreate, productCreate } from "../../src/lib/admin-schemas";
-import { bookingCreate } from "../../src/lib/booking-schemas";
-import { checkoutOrderSchema } from "../../src/lib/checkout";
-import { contentCreate, kindSchemas } from "../../src/lib/content";
-import { couponCreate } from "../../src/lib/coupon-schemas";
-import { loyaltySchema } from "../../src/lib/settings";
+import { addressCreate } from "../src/lib/account-schemas";
+import { categoryCreate, productCreate } from "../src/lib/admin-schemas";
+import { bookingCreate } from "../src/lib/booking-schemas";
+import { checkoutOrderSchema } from "../src/lib/checkout";
+import { contentCreate, kindSchemas } from "../src/lib/content";
+import { couponCreate } from "../src/lib/coupon-schemas";
+import { loyaltySchema } from "../src/lib/settings";
 
 type Item = { name: string; item?: Item[]; request?: { method: string; url: { path: string[] }; body?: { raw: string }; header: { key: string; value: string }[] }; event?: { listen: string; script: { exec: string[] } }[] };
 const col = JSON.parse(readFileSync("docs/postman/McDoris-backend.postman_collection.json", "utf8")) as { item: Item[]; variable: { key: string }[]; event: { script: { exec: string[] } }[] };

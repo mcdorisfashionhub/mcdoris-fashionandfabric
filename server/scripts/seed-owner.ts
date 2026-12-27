@@ -1,6 +1,6 @@
 /**
  * Creates the first owner (admin) account. Run once, from the server's terminal:
- *   OWNER_EMAIL=... OWNER_PASSWORD=... npm run seed:owner
+ *   OWNER_EMAIL and OWNER_PASSWORD in .env, then npm run seed:owner
  * The password is read from the environment, never from source code.
  */
 import mongoose from "mongoose";

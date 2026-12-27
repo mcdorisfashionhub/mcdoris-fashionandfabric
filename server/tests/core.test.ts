@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { hashPassword, verifyPassword } from "../../src/lib/password";
-import { applyDiscount, assertCents, formatUSD, lineTotal, parseDollars, percentOf } from "../../src/lib/money";
-import { parseEnv } from "../../src/lib/env";
-import { safeEqual } from "../../src/lib/csrf";
-import { loginSchema } from "../../src/lib/auth-flow";
+import { hashPassword, verifyPassword } from "../src/lib/password";
+import { applyDiscount, assertCents, formatUSD, lineTotal, parseDollars, percentOf } from "../src/lib/money";
+import { parseEnv } from "../src/lib/env";
+import { safeEqual } from "../src/lib/csrf";
+import { loginSchema } from "../src/lib/auth-flow";
 
 describe("password hashing", () => {
   it("verifies the right password and rejects wrong ones", async () => {
@@ -66,9 +66,9 @@ describe("login input", () => {
   });
 });
 
-import { availabilityOf, buildTree, categoryPath, descendantIds, effectivePrice, pick, slugify } from "../../src/lib/catalogue";
-import { can } from "../../src/lib/permissions";
-import { productCreate, productUpdate } from "../../src/lib/admin-schemas";
+import { availabilityOf, buildTree, categoryPath, descendantIds, effectivePrice, pick, slugify } from "../src/lib/catalogue";
+import { can } from "../src/lib/permissions";
+import { productCreate, productUpdate } from "../src/lib/admin-schemas";
 
 describe("catalogue logic", () => {
   const stock = { stockMode: "ready_stock" as const, trackStock: true, reservedStock: 0, lowStockThreshold: 3 };

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { availableFor, checkQuantity, roundQty, unitPriceCents } from "../../src/lib/pricing";
+import { availableFor, checkQuantity, roundQty, unitPriceCents } from "../src/lib/pricing";
 
 describe("cart pricing", () => {
   it("uses the variant price, then the discount", () => {

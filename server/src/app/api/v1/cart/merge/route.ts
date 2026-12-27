@@ -1,3 +1,4 @@
+import { orderingEnabled } from "@/lib/ordering";
 import { assertCsrf } from "@/lib/csrf";
 import { parseLang } from "@/lib/catalogue";
 import { cartResponse, clearCartCookie, guestCartFromRequest, MAX_CART_LINES, touch } from "@/lib/cart";
@@ -17,6 +18,8 @@ export const POST = route(async (req) => {
   assertCsrf(req);
   const user = await requireUser(req);
   const lang = parseLang(req.nextUrl.searchParams.get("lang"));
+  // The sign-in screens call this after every login. While ordering is off there are no carts, so answer with an empty one instead of an error.
+  if (!orderingEnabled()) return cartResponse(null, lang);
   await connectDb();
 
   const guest = await guestCartFromRequest(req);

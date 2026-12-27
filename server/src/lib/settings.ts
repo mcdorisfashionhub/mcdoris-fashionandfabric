@@ -297,17 +297,21 @@ export async function saveSettingsSection(section: "store" | "shipping" | "tax" 
   await Setting.updateOne({ _id: "store" }, { $set: { [`data.${section}`]: value, updatedBy: by } }, { upsert: true });
 }
 
-/** What the public site may see. */
-export function publicSettings(s: Settings) {
+/**
+ * What the public site may see. `orderingOn` is the ONLINE_ORDERING switch (see lib/ordering). While it is false, nothing
+ * about buying is shown: no payment methods, no loyalty points, no shipping or pickup offers, no welcome discount.
+ */
+export function publicSettings(s: Settings, orderingOn = true) {
   return {
     store: { name: s.store.name, tagline: s.store.tagline, address: s.store.address, phones: s.store.phones, whatsapp: s.store.whatsapp, email: s.store.email, hours: s.store.hours, social: s.store.social },
-    freeShippingOverCents: s.shipping.freeShippingOverCents,
-    pickupEnabled: s.shipping.pickup.enabled,
-    loyalty: { enabled: s.loyalty.enabled, pointsPerDollar: s.loyalty.pointsPerDollar, centsPerPoint: s.loyalty.centsPerPoint, minRedeemPoints: s.loyalty.minRedeemPoints, maxRedeemPercent: s.loyalty.maxRedeemPercent },
+    ordering: { enabled: orderingOn },
+    freeShippingOverCents: orderingOn ? s.shipping.freeShippingOverCents : null,
+    pickupEnabled: orderingOn ? s.shipping.pickup.enabled : false,
+    loyalty: { enabled: orderingOn && s.loyalty.enabled, pointsPerDollar: s.loyalty.pointsPerDollar, centsPerPoint: s.loyalty.centsPerPoint, minRedeemPoints: s.loyalty.minRedeemPoints, maxRedeemPercent: s.loyalty.maxRedeemPercent },
     booking: { enabled: s.booking.enabled, timezone: s.booking.timezone, leadHours: s.booking.leadHours, maxDaysAhead: s.booking.maxDaysAhead, cancelHoursBefore: s.booking.cancelHoursBefore, hours: s.booking.hours, closedDates: s.booking.closedDates },
     messaging: s.messaging,
-    payments: { zelle: s.payments.zelle.enabled, paypal: s.payments.paypal.enabled },
-    newsletter: { enabled: s.newsletter.enabled, welcomeOffer: s.newsletter.welcomeCouponEnabled ? { percentOff: s.newsletter.welcomePercent, minSubtotalCents: s.newsletter.welcomeMinSubtotalCents } : null },
+    payments: { zelle: orderingOn && s.payments.zelle.enabled, paypal: orderingOn && s.payments.paypal.enabled },
+    newsletter: { enabled: s.newsletter.enabled, welcomeOffer: orderingOn && s.newsletter.welcomeCouponEnabled ? { percentOff: s.newsletter.welcomePercent, minSubtotalCents: s.newsletter.welcomeMinSubtotalCents } : null },
     languages: s.languages,
     currency: "USD" as const,
   };

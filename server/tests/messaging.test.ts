@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { normalizePhone } from "../../src/lib/phone";
-import { smsText, whatsappVariables } from "../../src/lib/messaging/templates";
-import { makeUnsubscribeToken, readUnsubscribeToken } from "../../src/lib/unsubscribe";
-import { reminderDue } from "../../src/lib/abandoned-carts";
-import { abandonedCartMessage } from "../../src/lib/email/cart-template";
-import { checkoutOrderSchema } from "../../src/lib/checkout";
-import { abandonedCartSchema, DEFAULT_SETTINGS } from "../../src/lib/settings";
-import { bookingCreate } from "../../src/lib/booking-schemas";
+import { normalizePhone } from "../src/lib/phone";
+import { smsText, whatsappVariables } from "../src/lib/messaging/templates";
+import { makeUnsubscribeToken, readUnsubscribeToken } from "../src/lib/unsubscribe";
+import { reminderDue } from "../src/lib/abandoned-carts";
+import { abandonedCartMessage } from "../src/lib/email/cart-template";
+import { checkoutOrderSchema } from "../src/lib/checkout";
+import { abandonedCartSchema, DEFAULT_SETTINGS } from "../src/lib/settings";
+import { bookingCreate } from "../src/lib/booking-schemas";
 
 const H = 3600000;
 const cfg = { ...DEFAULT_SETTINGS.abandonedCart, enabled: true };

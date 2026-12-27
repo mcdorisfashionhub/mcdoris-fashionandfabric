@@ -1,3 +1,4 @@
+import { requireOrdering } from "@/lib/ordering";
 import { z } from "zod";
 import { connectDb } from "@/lib/db";
 import { getEnv, isProd } from "@/lib/env";
@@ -11,6 +12,7 @@ const schema = z.object({ orderNumber: z.string().trim().toUpperCase(), outcome:
 
 /** Local testing only: pretends to be the payment provider. It does not exist unless PAYMENT_PROVIDER=mock and not in production. */
 export const POST = route(async (req) => {
+  requireOrdering();
   if (isProd() || getEnv().PAYMENT_PROVIDER !== "mock") throw new ApiError(404, "NOT_FOUND", "Not found.");
   const { orderNumber, outcome } = await readJson(req, schema);
   await connectDb();

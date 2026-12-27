@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { checkFulfilmentMove, checkRefund, orderStatusFor } from "../../src/lib/order-admin";
-import { esc, orderConfirmation, orderShipped, staffNewOrder } from "../../src/lib/email/templates";
-import { newStatusToken, tokenMatches } from "../../src/lib/orders";
-import type { IOrder } from "../../src/models/Order";
+import { checkFulfilmentMove, checkRefund, orderStatusFor } from "../src/lib/order-admin";
+import { esc, orderConfirmation, orderShipped, staffNewOrder } from "../src/lib/email/templates";
+import { newStatusToken, tokenMatches } from "../src/lib/orders";
+import type { IOrder } from "../src/models/Order";
 
 describe("fulfilment moves", () => {
   it("only moves forward", () => {

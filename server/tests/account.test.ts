@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { mergeCartItems } from "../../src/lib/cart-merge";
-import { addressCreate, addressUpdate, profileUpdate } from "../../src/lib/account-schemas";
-import { passwordResetMessage, verifyEmailMessage } from "../../src/lib/email/account-templates";
+import { mergeCartItems } from "../src/lib/cart-merge";
+import { addressCreate, addressUpdate, profileUpdate } from "../src/lib/account-schemas";
+import { passwordResetMessage, verifyEmailMessage } from "../src/lib/email/account-templates";
 
 const shop = { name: "McDoris Fashion & Fabrics", email: "a@b.com", phone: "1", address: "x" } as never;
 const it1 = (product: string, quantity: number, variantId?: string) => ({ product, variantId, quantity, unitPriceCentsAtAdd: 1000 });

@@ -1,3 +1,4 @@
+import { requireOrdering } from "@/lib/ordering";
 import { assertCsrf } from "@/lib/csrf";
 import { loadCart } from "@/lib/cart";
 import { parseLang } from "@/lib/catalogue";
@@ -27,6 +28,7 @@ const HOLD_MINUTES = 30;
  * nothing the browser says about money is trusted. Guests are allowed.
  */
 export const POST = route(async (req) => {
+  requireOrdering();
   assertCsrf(req);
   await rateLimit("checkout-order", clientIp(req), 10, 10 * 60);
   const body = await readJson(req, checkoutOrderSchema);

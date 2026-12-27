@@ -1,3 +1,4 @@
+import { requireOrdering } from "@/lib/ordering";
 import { connectDb } from "@/lib/db";
 import { getEnv } from "@/lib/env";
 import { ApiError, json, route } from "@/lib/errors";
@@ -12,6 +13,7 @@ export const dynamic = "force-dynamic";
  * Nothing is trusted until PayPal itself confirms the call is genuine. 2xx = "received"; 5xx = "try again later".
  */
 export const POST = route(async (req) => {
+  requireOrdering();
   if (getEnv().PAYPAL_PROVIDER !== "paypal") throw new ApiError(404, "NOT_FOUND", "Not found.");
   const raw = await req.text();
   if (raw.length > 64 * 1024) throw new ApiError(413, "PAYLOAD_TOO_LARGE", "Too large.");
