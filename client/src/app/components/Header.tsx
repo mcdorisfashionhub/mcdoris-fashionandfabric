@@ -108,7 +108,7 @@ export default function Header() {
                 Home
               </Link>
               <Link href="/about" className={phoneLink("/about")}>
-                About
+                About us
               </Link>
 
               {/* Categories: closed until you tap */}
@@ -118,7 +118,7 @@ export default function Header() {
                 onClick={() => setCatsOpen((v) => !v)}
                 className="flex w-full items-center justify-between border-b border-line py-4 text-left text-lg text-brand"
               >
-                <span>Categories</span>
+                <span>Product Category</span>
                 <span>{catsOpen ? "⌃" : "⌄"}</span>
               </button>
               {catsOpen && (
@@ -139,7 +139,7 @@ export default function Header() {
               )}
 
               <Link href="/contact" className={phoneLink("/contact")}>
-                Contact
+                Contact Us
               </Link>
               <Link href="/shop" className={phoneLink("/shop")}>
                 Shop
