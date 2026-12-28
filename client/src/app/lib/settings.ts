@@ -7,6 +7,8 @@ export const STORE_NAME = "McDoris Fashion & Fabrics";
 export const PAYMENTS_ENABLED = false;
 export const WHATSAPP_ORDER_NUMBER = "2340000000000" // replace :country code + number, digits only no + or 0 at the start
 // Temporary. The admin will control these later.
+export const CONTACT_PHONE = "+1 (240) 940 9615";
+export const CONTACT_EMAIL = "mcdorisfashionhub@gmail.com";
 export const SHIPPING_FLAT = 10;
 export const COUNTRIES = [
   "Nigeria",
