@@ -68,3 +68,5 @@ Blog posts are content of kind `post`. Newsletter sign-up uses double opt-in; st
 
 ## Testing everything (Postman)
 `docs/LOCAL_SETUP.md` explains how to run the backend locally and import `docs/postman/McDoris-backend.postman_collection.json` (87 requests with built-in checks, in 10 folders).
+
+
