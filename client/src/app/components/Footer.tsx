@@ -8,6 +8,7 @@ const links = [
   { href: "/contact", label: "Contact Us" },
   { href: "/faq", label: "FAQ" },
   { href: "/returns", label: "Returns" },
+   { href: "/visit", label: "Visit Us" },
 ];
 
 export default function Footer() {

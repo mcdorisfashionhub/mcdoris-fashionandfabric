@@ -4,12 +4,13 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Logo from "./Logo";
+import Emblem from "./Emblem";
 import TopBar from "./TopBar";
 import SearchBox from "./SearchBox";
 import CartLink from "./CartLink";
 import AccountLink from "./AccountLink";
 import { PAYMENTS_ENABLED } from "../lib/settings";
-import Emblem from "./Emblem";
+
 export default function Header() {
   const pathname = usePathname();
   const isHome = pathname === "/";
@@ -70,35 +71,58 @@ export default function Header() {
       pathname === href ? "font-semibold text-brand" : "text-brand"
     }`;
 
+  // The ☰ button on the phone bar
+  const menuButton = (
+    <button
+      type="button"
+      aria-label="Open menu"
+      onClick={() => setOpen(true)}
+      className="flex h-11 w-11 items-center justify-center rounded-md border border-line text-xl text-brand"
+    >
+      ☰
+    </button>
+  );
+
   return (
     <>
       {/* Contact strip: scrolls away with the page */}
       <TopBar />
 
-      {/* Navigation: stays at the top while scrolling */}
-      <header className="sticky top-0 z-50 bg-white">
+      {/* On a phone's homepage the header scrolls away; everywhere else it sticks */}
+      <header
+        className={`${
+          isHome ? "relative md:sticky" : "sticky"
+        } top-0 z-50 bg-white`}
+      >
         {/* ===== PHONE BAR ===== */}
-        <div className="flex h-16 items-center justify-between px-4 md:hidden">
+        <div className="relative flex flex-col items-center gap-1 px-4 pb-3 pt-3 md:hidden">
+          {isHome && <Emblem className="h-20 w-20" />}
           <Logo />
-
-          <div className="flex items-center gap-2">
+          <div
+            className={`absolute right-4 flex items-center gap-2 ${
+              isHome ? "top-3" : "top-1/2 -translate-y-1/2"
+            }`}
+          >
             {PAYMENTS_ENABLED && <CartLink />}
-                        {isHome && <Emblem className="h-14 w-14" />}
-            <button
-              type="button"
-              aria-label="Menu"
-              aria-expanded={open}
-              onClick={() => setOpen((v) => !v)}
-              className="flex h-11 w-11 items-center justify-center rounded-md border border-line text-xl text-brand"
-            >
-              {open ? "✕" : "☰"}
-            </button>
+            {menuButton}
           </div>
         </div>
 
-        {/* ===== PHONE MENU PANEL ===== */}
+        {/* ===== PHONE MENU (full screen) ===== */}
         {open && (
-          <div className="absolute inset-x-0 top-full z-50 max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-line bg-white px-4 pb-10 shadow-lg md:hidden">
+          <div className="fixed inset-0 z-[60] overflow-y-auto bg-white px-4 pb-10 md:hidden">
+            <div className="flex h-16 items-center justify-between">
+              <Logo />
+              <button
+                type="button"
+                aria-label="Close menu"
+                onClick={() => setOpen(false)}
+                className="flex h-11 w-11 items-center justify-center rounded-md border border-line text-xl text-brand"
+              >
+                ✕
+              </button>
+            </div>
+
             <div className="py-4">
               <SearchBox />
             </div>
@@ -207,7 +231,7 @@ export default function Header() {
           </nav>
 
           <div className="flex items-center justify-end gap-3">
-                        {isHome && <Emblem className="h-20 w-20" />}
+            {isHome && <Emblem className="h-20 w-20" />}
             {!isHome && (
               <>
                 <SearchBox />
