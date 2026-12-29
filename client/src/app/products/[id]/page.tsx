@@ -11,7 +11,7 @@ import ProductDetails from "../../components/ProductDetails";
 import AddToCart from "../../components/AddToCart";
 import ShareButton from "../../components/ShareButton";
 import ProductCard from "../../components/ProductCard";
-import Features from "../../components/Features";
+
 import OrderOnWhatsApp from "@/app/components/OrderOnWhatsApp";
 // The browser tab title and the text Google shows.
 export async function generateMetadata({
@@ -94,7 +94,7 @@ export default async function ProductPage({
         </div>
       </div>
 
-      <Features />
+      
 
       {related.length > 0 && (
         <section className="mx-auto max-w-7xl px-6 py-12 md:py-16">
