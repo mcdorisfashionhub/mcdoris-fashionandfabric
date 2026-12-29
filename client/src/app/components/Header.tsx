@@ -108,7 +108,7 @@ export default function Header() {
                 Home
               </Link>
               <Link href="/about" className={phoneLink("/about")}>
-                About us
+                About Us
               </Link>
 
               {/* Categories: closed until you tap */}
@@ -163,7 +163,7 @@ export default function Header() {
               Home
             </Link>
             <Link href="/about" className={linkClass("/about")}>
-              About
+              About Us
             </Link>
 
             {/* Categories: opens on click, closes when you click elsewhere */}
@@ -174,7 +174,7 @@ export default function Header() {
                 onClick={() => setDeskCatsOpen((v) => !v)}
                 className="text-brand hover:opacity-80"
               >
-                Categories {deskCatsOpen ? "⌃" : "⌄"}
+                Product Category {deskCatsOpen ? "⌃" : "⌄"}
               </button>
               {deskCatsOpen && (
                 <div className="absolute left-0 top-full z-50 min-w-44 rounded-lg border border-line bg-white py-2 shadow-lg">
@@ -197,7 +197,7 @@ export default function Header() {
             </div>
 
             <Link href="/contact" className={linkClass("/contact")}>
-              Contact
+              Contact Us
             </Link>
             <Link href="/shop" className={linkClass("/shop")}>
               Shop

@@ -3,7 +3,7 @@ import { getDeal, getInstagramPosts, getTestimonials } from "./lib/extras";
 import HeroSlider from "./components/HeroSlider";
 import DealsOfTheMonth from "./components/DealsOfTheMonth";
 import NewArrivals from "./components/NewArrivals";
-import Features from "./components/Features";
+
 import InstagramStrip from "./components/InstagramStrip";
 import Testimonials from "./components/Testimonials";
 import BookAppointment from "./components/BookAppointment";
@@ -21,7 +21,7 @@ export default async function Home() {
       <HeroSlider banners={banners} />
       {deal && <DealsOfTheMonth deal={deal} />}
       <NewArrivals products={products} />
-      <Features />
+      
       <InstagramStrip posts={posts} />
       <Testimonials testimonials={testimonials} />
       <BookAppointment />
