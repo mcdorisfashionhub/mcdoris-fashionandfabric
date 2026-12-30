@@ -1,4 +1,5 @@
 import AdminShell from "./AdminShell";
+metadataBase: new URL("https://www.mcdorisfashion.com")
 
 export const metadata = {
   title: "McDoris Admin",
