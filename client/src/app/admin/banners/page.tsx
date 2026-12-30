@@ -9,7 +9,10 @@ import {
   adminDeleteBanner,
   adminReorderBanners,
 } from "../../lib/adminContent";
+import { bulkDelete } from "../../lib/bulkDelete";
 import Field from "../Field";
+import { useSelection } from "../useSelection";
+import BulkDeleteBar from "../BulkDeleteBar";
 
 const inputClass =
   "w-full border border-line bg-white px-4 py-3 text-sm outline-none focus:border-black";
@@ -160,6 +163,7 @@ export default function AdminBannersPage() {
   const [editing, setEditing] = useState<AdminBanner | "new" | null>(null);
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const [error, setError] = useState("");
+  const sel = useSelection<string>();
 
   useEffect(() => {
     adminGetBanners()
@@ -184,6 +188,7 @@ export default function AdminBannersPage() {
     try {
       await adminDeleteBanner(id);
       setBanners((current) => current?.filter((b) => b.id !== id) ?? null);
+      sel.setSelected((cur) => cur.filter((x) => x !== id));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not delete.");
     } finally {
@@ -206,6 +211,25 @@ export default function AdminBannersPage() {
     } catch (err) {
       setBanners(before); // put it back if saving failed
       setError(err instanceof Error ? err.message : "Could not reorder.");
+    }
+  }
+
+  const allIds = banners?.map((b) => b.id) ?? [];
+  const ticked = allIds.filter((id) => sel.isSelected(id));
+
+  function toggleAll() {
+    sel.setSelected(
+      allIds.length > 0 && ticked.length === allIds.length ? [] : allIds
+    );
+  }
+
+  async function deleteSelected() {
+    setError("");
+    const { deleted, failed } = await bulkDelete(ticked, adminDeleteBanner);
+    setBanners((current) => current?.filter((b) => !deleted.includes(b.id)) ?? null);
+    sel.setSelected((cur) => cur.filter((id) => !deleted.includes(id)));
+    if (failed.length > 0) {
+      throw new Error(`${failed.length} could not be deleted. Please try again.`);
     }
   }
 
@@ -251,67 +275,85 @@ export default function AdminBannersPage() {
         <p className="mt-6 text-sm text-muted">No banners yet.</p>
       )}
 
-      <ul className="mt-8 divide-y divide-line border border-line bg-white">
-        {banners?.map((b, index) => (
-          <li key={b.id} className="flex items-center gap-4 p-4">
-            {b.image ? (
-              <img src={b.image} alt="" className="h-16 w-28 shrink-0 object-cover" />
-            ) : (
-              <div className="h-16 w-28 shrink-0 bg-gray-200" />
-            )}
+      <div className="mt-8">
+        <BulkDeleteBar
+          noun="banners"
+          total={allIds.length}
+          count={ticked.length}
+          onToggleAll={toggleAll}
+          onDelete={deleteSelected}
+        />
 
-            <div className="min-w-0 flex-1">
-              <p className="truncate font-semibold">{b.title}</p>
-              <p className="truncate text-xs text-muted">
-                {b.buttonLabel} → {b.link}
-              </p>
-            </div>
+        <ul className="divide-y divide-line border border-line bg-white">
+          {banners?.map((b, index) => (
+            <li key={b.id} className="flex items-center gap-4 p-4">
+              <input
+                type="checkbox"
+                checked={sel.isSelected(b.id)}
+                onChange={() => sel.toggle(b.id)}
+                aria-label={`Select ${b.title}`}
+                className="h-5 w-5 shrink-0"
+              />
 
-            <div className="flex shrink-0 items-center gap-3 text-sm">
-              <button
-                onClick={() => move(index, -1)}
-                disabled={index === 0}
-                aria-label="Move up"
-                className="disabled:text-gray-300"
-              >
-                ↑
-              </button>
-              <button
-                onClick={() => move(index, 1)}
-                disabled={index === banners.length - 1}
-                aria-label="Move down"
-                className="disabled:text-gray-300"
-              >
-                ↓
-              </button>
-              <button onClick={() => setEditing(b)} className="underline">
-                Edit
-              </button>
-              {confirmId === b.id ? (
-                <span>
-                  Sure?{" "}
+              {b.image ? (
+                <img src={b.image} alt="" className="h-16 w-28 shrink-0 object-cover" />
+              ) : (
+                <div className="h-16 w-28 shrink-0 bg-gray-200" />
+              )}
+
+              <div className="min-w-0 flex-1">
+                <p className="truncate font-semibold">{b.title}</p>
+                <p className="truncate text-xs text-muted">
+                  {b.buttonLabel} → {b.link}
+                </p>
+              </div>
+
+              <div className="flex shrink-0 items-center gap-3 text-sm">
+                <button
+                  onClick={() => move(index, -1)}
+                  disabled={index === 0}
+                  aria-label="Move up"
+                  className="disabled:text-gray-300"
+                >
+                  ↑
+                </button>
+                <button
+                  onClick={() => move(index, 1)}
+                  disabled={index === banners.length - 1}
+                  aria-label="Move down"
+                  className="disabled:text-gray-300"
+                >
+                  ↓
+                </button>
+                <button onClick={() => setEditing(b)} className="underline">
+                  Edit
+                </button>
+                {confirmId === b.id ? (
+                  <span>
+                    Sure?{" "}
+                    <button
+                      onClick={() => handleDelete(b.id)}
+                      className="text-red-500 underline"
+                    >
+                      Yes
+                    </button>{" "}
+                    <button onClick={() => setConfirmId(null)} className="underline">
+                      No
+                    </button>
+                  </span>
+                ) : (
                   <button
-                    onClick={() => handleDelete(b.id)}
+                    onClick={() => setConfirmId(b.id)}
                     className="text-red-500 underline"
                   >
-                    Yes
-                  </button>{" "}
-                  <button onClick={() => setConfirmId(null)} className="underline">
-                    No
+                    Delete
                   </button>
-                </span>
-              ) : (
-                <button
-                  onClick={() => setConfirmId(b.id)}
-                  className="text-red-500 underline"
-                >
-                  Delete
-                </button>
-              )}
-            </div>
-          </li>
-        ))}
-      </ul>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   );
 }

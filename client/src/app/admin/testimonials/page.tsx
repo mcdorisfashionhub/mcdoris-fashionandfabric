@@ -8,7 +8,10 @@ import {
   adminSaveTestimonial,
   adminDeleteTestimonial,
 } from "../../lib/adminSite";
+import { bulkDelete } from "../../lib/bulkDelete";
 import Field from "../Field";
+import { useSelection } from "../useSelection";
+import BulkDeleteBar from "../BulkDeleteBar";
 
 const inputClass =
   "w-full border border-line bg-white px-4 py-3 text-sm outline-none focus:border-black";
@@ -172,6 +175,7 @@ export default function AdminTestimonialsPage() {
   const [editing, setEditing] = useState<AdminTestimonial | "new" | null>(null);
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const [error, setError] = useState("");
+  const sel = useSelection<string>();
 
   useEffect(() => {
     adminGetTestimonials()
@@ -196,10 +200,30 @@ export default function AdminTestimonialsPage() {
     try {
       await adminDeleteTestimonial(id);
       setItems((current) => current?.filter((t) => t.id !== id) ?? null);
+      sel.setSelected((cur) => cur.filter((x) => x !== id));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not delete.");
     } finally {
       setConfirmId(null);
+    }
+  }
+
+  const allIds = items?.map((t) => t.id) ?? [];
+  const ticked = allIds.filter((id) => sel.isSelected(id));
+
+  function toggleAll() {
+    sel.setSelected(
+      allIds.length > 0 && ticked.length === allIds.length ? [] : allIds
+    );
+  }
+
+  async function deleteSelected() {
+    setError("");
+    const { deleted, failed } = await bulkDelete(ticked, adminDeleteTestimonial);
+    setItems((current) => current?.filter((t) => !deleted.includes(t.id)) ?? null);
+    sel.setSelected((cur) => cur.filter((id) => !deleted.includes(id)));
+    if (failed.length > 0) {
+      throw new Error(`${failed.length} could not be deleted. Please try again.`);
     }
   }
 
@@ -243,57 +267,75 @@ export default function AdminTestimonialsPage() {
         <p className="mt-6 text-sm text-muted">No reviews yet.</p>
       )}
 
-      <ul className="mt-8 max-w-3xl divide-y divide-line border border-line bg-white">
-        {items?.map((t) => (
-          <li key={t.id} className="flex items-start gap-4 p-4">
-            {t.photo ? (
-              <img
-                src={t.photo}
-                alt=""
-                className="h-12 w-12 shrink-0 rounded-full object-cover"
+      <div className="mt-8 max-w-3xl">
+        <BulkDeleteBar
+          noun="reviews"
+          total={allIds.length}
+          count={ticked.length}
+          onToggleAll={toggleAll}
+          onDelete={deleteSelected}
+        />
+
+        <ul className="divide-y divide-line border border-line bg-white">
+          {items?.map((t) => (
+            <li key={t.id} className="flex items-start gap-4 p-4">
+              <input
+                type="checkbox"
+                checked={sel.isSelected(t.id)}
+                onChange={() => sel.toggle(t.id)}
+                aria-label={`Select review by ${t.name}`}
+                className="mt-1 h-5 w-5 shrink-0"
               />
-            ) : (
-              <div className="h-12 w-12 shrink-0 rounded-full bg-gray-200" />
-            )}
 
-            <div className="min-w-0 flex-1">
-              <p className="font-semibold">
-                {t.name}{" "}
-                <span className="text-xs font-normal text-muted">{t.role}</span>
-              </p>
-              <p className="text-xs text-brand">{"★".repeat(t.rating)}</p>
-              <p className="mt-1 text-sm">{t.quote}</p>
-            </div>
+              {t.photo ? (
+                <img
+                  src={t.photo}
+                  alt=""
+                  className="h-12 w-12 shrink-0 rounded-full object-cover"
+                />
+              ) : (
+                <div className="h-12 w-12 shrink-0 rounded-full bg-gray-200" />
+              )}
 
-            <div className="flex shrink-0 flex-col items-end gap-1 text-sm">
-              <button onClick={() => setEditing(t)} className="underline">
-                Edit
-              </button>
-              {confirmId === t.id ? (
-                <span>
-                  Sure?{" "}
+              <div className="min-w-0 flex-1">
+                <p className="font-semibold">
+                  {t.name}{" "}
+                  <span className="text-xs font-normal text-muted">{t.role}</span>
+                </p>
+                <p className="text-xs text-brand">{"★".repeat(t.rating)}</p>
+                <p className="mt-1 text-sm">{t.quote}</p>
+              </div>
+
+              <div className="flex shrink-0 flex-col items-end gap-1 text-sm">
+                <button onClick={() => setEditing(t)} className="underline">
+                  Edit
+                </button>
+                {confirmId === t.id ? (
+                  <span>
+                    Sure?{" "}
+                    <button
+                      onClick={() => handleDelete(t.id)}
+                      className="text-red-500 underline"
+                    >
+                      Yes
+                    </button>{" "}
+                    <button onClick={() => setConfirmId(null)} className="underline">
+                      No
+                    </button>
+                  </span>
+                ) : (
                   <button
-                    onClick={() => handleDelete(t.id)}
+                    onClick={() => setConfirmId(t.id)}
                     className="text-red-500 underline"
                   >
-                    Yes
-                  </button>{" "}
-                  <button onClick={() => setConfirmId(null)} className="underline">
-                    No
+                    Delete
                   </button>
-                </span>
-              ) : (
-                <button
-                  onClick={() => setConfirmId(t.id)}
-                  className="text-red-500 underline"
-                >
-                  Delete
-                </button>
-              )}
-            </div>
-          </li>
-        ))}
-      </ul>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   );
 }

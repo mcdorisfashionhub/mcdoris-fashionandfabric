@@ -8,12 +8,16 @@ import {
   adminAddPost,
   adminDeletePost,
 } from "../../lib/adminContent";
+import { bulkDelete } from "../../lib/bulkDelete";
+import { useSelection } from "../useSelection";
+import BulkDeleteBar from "../BulkDeleteBar";
 
 export default function AdminInstagramPage() {
   const [posts, setPosts] = useState<AdminPost[] | null>(null);
   const [error, setError] = useState("");
   const [uploading, setUploading] = useState(false);
   const [confirmId, setConfirmId] = useState<string | null>(null);
+  const sel = useSelection<string>();
 
   useEffect(() => {
     adminGetPosts()
@@ -48,10 +52,30 @@ export default function AdminInstagramPage() {
     try {
       await adminDeletePost(id);
       setPosts((current) => current?.filter((p) => p.id !== id) ?? null);
+      sel.setSelected((cur) => cur.filter((x) => x !== id));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not delete.");
     } finally {
       setConfirmId(null);
+    }
+  }
+
+  const allIds = posts?.map((p) => p.id) ?? [];
+  const ticked = allIds.filter((id) => sel.isSelected(id));
+
+  function toggleAll() {
+    sel.setSelected(
+      allIds.length > 0 && ticked.length === allIds.length ? [] : allIds
+    );
+  }
+
+  async function deleteSelected() {
+    setError("");
+    const { deleted, failed } = await bulkDelete(ticked, adminDeletePost);
+    setPosts((current) => current?.filter((p) => !deleted.includes(p.id)) ?? null);
+    sel.setSelected((cur) => cur.filter((id) => !deleted.includes(id)));
+    if (failed.length > 0) {
+      throw new Error(`${failed.length} could not be deleted. Please try again.`);
     }
   }
 
@@ -88,43 +112,64 @@ export default function AdminInstagramPage() {
         <p className="mt-6 text-sm text-muted">No pictures yet.</p>
       )}
 
-      <div className="mt-8 grid grid-cols-3 gap-4 sm:grid-cols-4 md:grid-cols-6">
-        {posts?.map((p) => (
-          <div key={p.id}>
-            {p.image ? (
-              <img
-                src={p.image}
-                alt=""
-                className="aspect-square w-full border border-line object-cover"
-              />
-            ) : (
-              <div className="aspect-square w-full bg-gray-200" />
-            )}
-            <div className="mt-1 text-xs">
-              {confirmId === p.id ? (
-                <span>
-                  Sure?{" "}
+      <div className="mt-8">
+        <BulkDeleteBar
+          noun="pictures"
+          total={allIds.length}
+          count={ticked.length}
+          onToggleAll={toggleAll}
+          onDelete={deleteSelected}
+        />
+
+        <div className="grid grid-cols-3 gap-4 sm:grid-cols-4 md:grid-cols-6">
+          {posts?.map((p) => (
+            <div key={p.id}>
+              <div className="relative">
+                {p.image ? (
+                  <img
+                    src={p.image}
+                    alt=""
+                    className={`aspect-square w-full border object-cover ${
+                      sel.isSelected(p.id) ? "border-brand" : "border-line"
+                    }`}
+                  />
+                ) : (
+                  <div className="aspect-square w-full bg-gray-200" />
+                )}
+                <input
+                  type="checkbox"
+                  checked={sel.isSelected(p.id)}
+                  onChange={() => sel.toggle(p.id)}
+                  aria-label="Select this picture"
+                  className="absolute left-1 top-1 h-5 w-5"
+                />
+              </div>
+              <div className="mt-1 text-xs">
+                {confirmId === p.id ? (
+                  <span>
+                    Sure?{" "}
+                    <button
+                      onClick={() => handleDelete(p.id)}
+                      className="text-red-500 underline"
+                    >
+                      Yes
+                    </button>{" "}
+                    <button onClick={() => setConfirmId(null)} className="underline">
+                      No
+                    </button>
+                  </span>
+                ) : (
                   <button
-                    onClick={() => handleDelete(p.id)}
+                    onClick={() => setConfirmId(p.id)}
                     className="text-red-500 underline"
                   >
-                    Yes
-                  </button>{" "}
-                  <button onClick={() => setConfirmId(null)} className="underline">
-                    No
+                    Delete
                   </button>
-                </span>
-              ) : (
-                <button
-                  onClick={() => setConfirmId(p.id)}
-                  className="text-red-500 underline"
-                >
-                  Delete
-                </button>
-              )}
+                )}
+              </div>
             </div>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
     </div>
   );

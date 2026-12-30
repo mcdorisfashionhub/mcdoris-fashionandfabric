@@ -9,7 +9,10 @@ import {
   adminUpdateCategory,
   adminDeleteCategory,
 } from "../../lib/admin";
+import { bulkDelete } from "../../lib/bulkDelete";
 import Field from "../Field";
+import { useSelection } from "../useSelection";
+import BulkDeleteBar from "../BulkDeleteBar";
 
 const inputClass =
   "w-full border border-line bg-white px-4 py-3 text-sm outline-none focus:border-black";
@@ -19,6 +22,7 @@ export default function AdminCategoriesPage() {
   const [newName, setNewName] = useState("");
   const [error, setError] = useState("");
   const [confirmId, setConfirmId] = useState<string | null>(null);
+  const sel = useSelection<string>();
 
   useEffect(() => {
     adminGetCategories()
@@ -77,10 +81,30 @@ export default function AdminCategoriesPage() {
     try {
       await adminDeleteCategory(id);
       setCategories((current) => current?.filter((c) => c.id !== id) ?? null);
+      sel.setSelected((cur) => cur.filter((x) => x !== id));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not delete.");
     } finally {
       setConfirmId(null);
+    }
+  }
+
+  const allIds = categories?.map((c) => c.id) ?? [];
+  const ticked = allIds.filter((id) => sel.isSelected(id));
+
+  function toggleAll() {
+    sel.setSelected(
+      allIds.length > 0 && ticked.length === allIds.length ? [] : allIds
+    );
+  }
+
+  async function deleteSelected() {
+    setError("");
+    const { deleted, failed } = await bulkDelete(ticked, adminDeleteCategory);
+    setCategories((current) => current?.filter((c) => !deleted.includes(c.id)) ?? null);
+    sel.setSelected((cur) => cur.filter((id) => !deleted.includes(id)));
+    if (failed.length > 0) {
+      throw new Error(`${failed.length} could not be deleted. Please try again.`);
     }
   }
 
@@ -125,49 +149,67 @@ export default function AdminCategoriesPage() {
         <p className="mt-6 text-sm text-muted">No categories yet.</p>
       )}
 
-      <ul className="mt-8 max-w-xl divide-y divide-line border border-line bg-white">
-        {categories?.map((c) => (
-          <li key={c.id} className="flex items-center gap-4 p-4">
-            <p className="flex-1 font-semibold">{c.name}</p>
+      <div className="mt-8 max-w-xl">
+        <BulkDeleteBar
+          noun="categories"
+          total={allIds.length}
+          count={ticked.length}
+          onToggleAll={toggleAll}
+          onDelete={deleteSelected}
+        />
 
-            <label className="flex items-center gap-2 text-sm">
+        <ul className="divide-y divide-line border border-line bg-white">
+          {categories?.map((c) => (
+            <li key={c.id} className="flex items-center gap-4 p-4">
               <input
                 type="checkbox"
-                checked={c.showOnHome}
-                onChange={() => toggleHome(c)}
+                checked={sel.isSelected(c.id)}
+                onChange={() => sel.toggle(c.id)}
+                aria-label={`Select ${c.name}`}
+                className="h-5 w-5 shrink-0"
               />
-              Show on homepage
-            </label>
 
-            <div className="w-24 text-right text-sm">
-              {confirmId === c.id ? (
-                <span>
-                  Sure?{" "}
+              <p className="flex-1 font-semibold">{c.name}</p>
+
+              <label className="flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={c.showOnHome}
+                  onChange={() => toggleHome(c)}
+                />
+                Show on homepage
+              </label>
+
+              <div className="w-24 text-right text-sm">
+                {confirmId === c.id ? (
+                  <span>
+                    Sure?{" "}
+                    <button
+                      onClick={() => handleDelete(c.id)}
+                      className="text-red-500 underline"
+                    >
+                      Yes
+                    </button>{" "}
+                    <button
+                      onClick={() => setConfirmId(null)}
+                      className="underline"
+                    >
+                      No
+                    </button>
+                  </span>
+                ) : (
                   <button
-                    onClick={() => handleDelete(c.id)}
+                    onClick={() => setConfirmId(c.id)}
                     className="text-red-500 underline"
                   >
-                    Yes
-                  </button>{" "}
-                  <button
-                    onClick={() => setConfirmId(null)}
-                    className="underline"
-                  >
-                    No
+                    Delete
                   </button>
-                </span>
-              ) : (
-                <button
-                  onClick={() => setConfirmId(c.id)}
-                  className="text-red-500 underline"
-                >
-                  Delete
-                </button>
-              )}
-            </div>
-          </li>
-        ))}
-      </ul>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   );
 }

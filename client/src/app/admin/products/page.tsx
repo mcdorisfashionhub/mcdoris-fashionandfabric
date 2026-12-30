@@ -4,13 +4,17 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Product } from "../../types/product";
 import { adminGetProducts, adminDeleteProduct } from "../../lib/admin";
+import { bulkDelete } from "../../lib/bulkDelete";
 import { CURRENCY } from "../../lib/settings";
+import { useSelection } from "../useSelection";
+import BulkDeleteBar from "../BulkDeleteBar";
 
 export default function AdminProductsPage() {
   const [products, setProducts] = useState<Product[] | null>(null);
   const [error, setError] = useState("");
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
+  const sel = useSelection<string>();
 
   useEffect(() => {
     adminGetProducts()
@@ -25,6 +29,7 @@ export default function AdminProductsPage() {
     try {
       await adminDeleteProduct(id);
       setProducts((current) => current?.filter((p) => p.id !== id) ?? null);
+      sel.setSelected((cur) => cur.filter((x) => x !== id));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not delete.");
     } finally {
@@ -41,6 +46,26 @@ export default function AdminProductsPage() {
         p.brand.toLowerCase().includes(term) ||
         p.category.toLowerCase().includes(term)
     ) ?? [];
+
+  // Only the ticked products that are on screen right now
+  const shownIds = shown.map((p) => p.id);
+  const ticked = shownIds.filter((id) => sel.isSelected(id));
+
+  function toggleAll() {
+    const everyTicked =
+      shownIds.length > 0 && shownIds.every((id) => sel.isSelected(id));
+    sel.setSelected(everyTicked ? [] : shownIds);
+  }
+
+  async function deleteSelected() {
+    setError("");
+    const { deleted, failed } = await bulkDelete(ticked, adminDeleteProduct);
+    setProducts((current) => current?.filter((p) => !deleted.includes(p.id)) ?? null);
+    sel.setSelected((cur) => cur.filter((id) => !deleted.includes(id)));
+    if (failed.length > 0) {
+      throw new Error(`${failed.length} could not be deleted. Please try again.`);
+    }
+  }
 
   return (
     <div>
@@ -86,63 +111,81 @@ export default function AdminProductsPage() {
         </p>
       )}
 
-      <ul className="mt-6 divide-y divide-line border border-line bg-white">
-        {shown.map((p) => (
-          <li key={p.id} className="flex items-center gap-4 p-4">
-            {p.image ? (
-              <img
-                src={p.image}
-                alt=""
-                className="h-16 w-14 shrink-0 object-cover"
+      <div className="mt-6">
+        <BulkDeleteBar
+          noun="products"
+          total={shownIds.length}
+          count={ticked.length}
+          onToggleAll={toggleAll}
+          onDelete={deleteSelected}
+        />
+
+        <ul className="divide-y divide-line border border-line bg-white">
+          {shown.map((p) => (
+            <li key={p.id} className="flex items-center gap-4 p-4">
+              <input
+                type="checkbox"
+                checked={sel.isSelected(p.id)}
+                onChange={() => sel.toggle(p.id)}
+                aria-label={`Select ${p.name}`}
+                className="h-5 w-5 shrink-0"
               />
-            ) : (
-              <div className="h-16 w-14 shrink-0 bg-gray-200" />
-            )}
 
-            <div className="min-w-0 flex-1">
-              <p className="truncate font-semibold">{p.name}</p>
-              <p className="text-xs text-muted">{p.category}</p>
-              <p className="text-sm">
-                {CURRENCY}
-                {p.price.toLocaleString()}
-                <span className="ml-3 text-xs text-muted">
-                  {p.soldOut ? "Sold out" : `${p.stock} in stock`}
-                </span>
-              </p>
-            </div>
+              {p.image ? (
+                <img
+                  src={p.image}
+                  alt=""
+                  className="h-16 w-14 shrink-0 object-cover"
+                />
+              ) : (
+                <div className="h-16 w-14 shrink-0 bg-gray-200" />
+              )}
 
-            <div className="flex shrink-0 flex-col items-end gap-1 text-sm">
-              <Link href={`/admin/products/${p.id}`} className="underline">
-                Edit
-              </Link>
-              {confirmId === p.id ? (
-                <span>
-                  Sure?{" "}
+              <div className="min-w-0 flex-1">
+                <p className="truncate font-semibold">{p.name}</p>
+                <p className="text-xs text-muted">{p.category}</p>
+                <p className="text-sm">
+                  {CURRENCY}
+                  {p.price.toLocaleString()}
+                  <span className="ml-3 text-xs text-muted">
+                    {p.soldOut ? "Sold out" : `${p.stock} in stock`}
+                  </span>
+                </p>
+              </div>
+
+              <div className="flex shrink-0 flex-col items-end gap-1 text-sm">
+                <Link href={`/admin/products/${p.id}`} className="underline">
+                  Edit
+                </Link>
+                {confirmId === p.id ? (
+                  <span>
+                    Sure?{" "}
+                    <button
+                      onClick={() => handleDelete(p.id)}
+                      className="text-red-500 underline"
+                    >
+                      Yes
+                    </button>{" "}
+                    <button
+                      onClick={() => setConfirmId(null)}
+                      className="underline"
+                    >
+                      No
+                    </button>
+                  </span>
+                ) : (
                   <button
-                    onClick={() => handleDelete(p.id)}
+                    onClick={() => setConfirmId(p.id)}
                     className="text-red-500 underline"
                   >
-                    Yes
-                  </button>{" "}
-                  <button
-                    onClick={() => setConfirmId(null)}
-                    className="underline"
-                  >
-                    No
+                    Delete
                   </button>
-                </span>
-              ) : (
-                <button
-                  onClick={() => setConfirmId(p.id)}
-                  className="text-red-500 underline"
-                >
-                  Delete
-                </button>
-              )}
-            </div>
-          </li>
-        ))}
-      </ul>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   );
 }
