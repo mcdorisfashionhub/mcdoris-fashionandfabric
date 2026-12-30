@@ -11,6 +11,10 @@ const sections = [
   { href: "/admin/discounts", title: "Discount codes", text: "Codes, percent off and expiry dates." },
   { href: "/admin/orders", title: "Orders", text: "See orders and their payment status." },
     { href: "/admin/appointment", title: "Appointments", text: "The homepage booking section and its WhatsApp number." },
+     { href: "/admin/order-settings", title: "Order on WhatsApp", text: "Change the number that customers order from." },
+{ href: "/admin/pages", title: "Pages text", text: "Edit the about us, FAQ and returns text." },
+{ href: "/admin/newsletter", title: "Newsletter", text: "Send out newsletters." },
+     
 ];
 
 export default function AdminDashboard() {

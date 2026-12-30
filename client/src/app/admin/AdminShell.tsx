@@ -18,7 +18,8 @@ const links = [
   { href: "/admin/orders", label: "Orders" },
   { href: "/admin/appointment", label: "Appointments" },
   { href: "/admin/order-settings", label: "Order On WhatsApp" },
-  { href: "/admin/pages", label: "Pages Text"}
+  { href: "/admin/pages", label: "Pages Text"},
+  { href: "/admin/newsletter", label: "NewsLetter"}
 ];
 
 export default function AdminShell({
