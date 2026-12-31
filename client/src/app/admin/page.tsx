@@ -2,7 +2,7 @@ import Link from "next/link";
 
 const sections = [
   { href: "/admin/products", title: "Products", text: "Add, edit and remove products, prices, stock and pictures." },
-    { href: "/admin/categories", title: "Categories", text: "Add categories and choose which show on the homepage." },
+    { href: "/admin/categories", title: "Product Category", text: "Add categories and choose which show on the homepage." },
   { href: "/admin/banners", title: "Banners", text: "The big slides at the top of the homepage." },
   { href: "/admin/deal", title: "Deal of the month", text: "The deal, its end date and its products." },
   { href: "/admin/instagram", title: "Instagram", text: "Pictures in the homepage strip." },

@@ -8,7 +8,7 @@ import { getAdmin, adminLogout, Admin } from "../lib/admin";
 const links = [
   { href: "/admin", label: "Dashboard" },
   { href: "/admin/products", label: "Products" },
-    { href: "/admin/categories", label: "Categories" },
+    { href: "/admin/categories", label: " Product Category" },
   { href: "/admin/banners", label: "Banners" },
   { href: "/admin/deal", label: "Deal of the month" },
   { href: "/admin/instagram", label: "Instagram" },
@@ -82,7 +82,7 @@ export default function AdminShell({
     <div className="min-h-screen md:grid md:grid-cols-[240px_1fr]">
       {/* Phone: top bar */}
       <div className="flex items-center justify-between border-b border-line px-4 py-3 md:hidden">
-        <span className="font-heading text-xl text-brand">McDoris Admin</span>
+        <span className="font-heading text-xl text-brand">McDoris Fashion and Fabrics Admin</span>
         <button
           onClick={() => setMenuOpen(!menuOpen)}
           aria-label="Menu"
@@ -95,7 +95,7 @@ export default function AdminShell({
 
       {/* Desktop: sidebar */}
       <aside className="hidden flex-col border-r border-line p-4 md:flex">
-        <p className="mb-6 px-4 font-heading text-2xl text-brand">McDoris</p>
+        <p className="mb-6 px-4 font-heading text-2xl text-brand">McDoris Fashion and Fabrics</p>
         {nav}
         <div className="mt-auto border-t border-line px-4 pt-4 text-sm">
           <p className="text-muted">{admin.name}</p>
