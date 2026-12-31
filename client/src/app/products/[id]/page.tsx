@@ -76,21 +76,9 @@ export default async function ProductPage({
             <ShareButton title={product.name} />
           </div>
 
-          <div className="mt-5 space-y-2 border-t border-line pt-5 text-sm">
-            <p>
-              <strong>Estimated delivery:</strong>{" "}
-              {dateFromToday(DELIVERY_DAYS.min)} –{" "}
-              {dateFromToday(DELIVERY_DAYS.max)}
-            </p>
-            <p>
-              <strong>Free shipping:</strong> on all orders over {CURRENCY}
-              {FREE_SHIPPING_FROM}
-            </p>
-          </div>
+         
 
-          <div className="mt-6 bg-gray-50 p-6 text-center text-sm">
-            Guarantee safe &amp; secure checkout
-          </div>
+         
         </div>
       </div>
 
