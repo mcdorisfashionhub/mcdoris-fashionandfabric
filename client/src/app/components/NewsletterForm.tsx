@@ -90,6 +90,15 @@ export default function NewsletterForm({
             </button>
           </form>
         )}
+
+        {/* Phone only: the picture sits under the button */}
+        {(leftImage ?? rightImage) && (
+          <img
+            src={leftImage ?? rightImage}
+            alt=""
+            className="pointer-events-none mx-auto mt-10 h-64 w-auto md:hidden"
+          />
+        )}
       </div>
     </section>
   );
