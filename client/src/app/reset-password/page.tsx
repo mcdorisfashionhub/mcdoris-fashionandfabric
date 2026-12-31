@@ -56,7 +56,7 @@ function ResetForm() {
 
 export default function ResetPasswordPage() {
   return (
-    <AuthShell title="New Password">
+    <AuthShell page="login" title="New Password">
       <Suspense fallback={null}>
         <ResetForm />
       </Suspense>

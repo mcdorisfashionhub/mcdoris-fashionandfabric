@@ -4,9 +4,11 @@ import { useEffect, useState } from "react";
 import {
   downloadSubscribers,
   getCampaigns,
+  getNewsletterEnabled,
   getSubscriberCount,
   sendCampaign,
   sendTest,
+  setNewsletterEnabled,
   type Campaign,
 } from "../../lib/adminNewsletter";
 
@@ -20,7 +22,8 @@ export default function NewsletterAdmin() {
   const [count, setCount] = useState<number | null>(null);
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
 
-  const [busy, setBusy] = useState<"" | "test" | "send" | "download">("");
+  const [enabled, setEnabled] = useState<boolean | null>(null);
+  const [busy, setBusy] = useState<"" | "test" | "send" | "download" | "switch">("");
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -28,7 +31,24 @@ export default function NewsletterAdmin() {
   useEffect(() => {
     getSubscriberCount().then(setCount).catch(() => setCount(null));
     getCampaigns().then(setCampaigns).catch(() => setCampaigns([]));
+    getNewsletterEnabled().then(setEnabled).catch(() => setEnabled(null));
   }, []);
+
+  async function onSwitch() {
+    if (enabled === null) return;
+    setBusy("switch");
+    setError("");
+    setNotice("");
+    try {
+      await setNewsletterEnabled(!enabled);
+      setEnabled(!enabled);
+      setNotice(!enabled ? "The newsletter is on. The sign-up form now shows on the website." : "The newsletter is off. The sign-up form is hidden.");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not change the setting.");
+    } finally {
+      setBusy("");
+    }
+  }
 
   function problem(): string {
     if (subject.trim().length < 3) return "Write a subject (at least 3 letters).";
@@ -78,7 +98,7 @@ export default function NewsletterAdmin() {
     try {
       const campaign = await sendCampaign(subject.trim(), body.trim());
       setCampaigns((list) => [campaign, ...list]);
-      setNotice(`Sent to ${campaign.recipients} subscribers.`);
+      setNotice(`Sending to ${campaign.recipients} subscribers. Large lists go out in small batches over a little while.`);
       setSubject("");
       setBody("");
     } catch (e) {
@@ -107,6 +127,28 @@ export default function NewsletterAdmin() {
       <p className="mt-1 text-sm text-muted">
         Write an email and send it to everyone who subscribed on the website.
       </p>
+
+      {/* On / off */}
+      {enabled !== null && (
+        <div className="mt-6 flex items-center justify-between gap-4 rounded-lg border border-line p-4">
+          <div>
+            <p className="text-sm font-semibold">Newsletter is {enabled ? "on" : "off"}</p>
+            <p className="mt-1 text-xs text-muted">
+              {enabled
+                ? "Visitors can sign up on the website and you can send newsletters."
+                : "The sign-up form is hidden and nothing can be sent."}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onSwitch}
+            disabled={busy !== ""}
+            className="shrink-0 rounded-lg border border-brand px-4 py-2 text-sm text-brand disabled:opacity-60"
+          >
+            {busy === "switch" ? "Saving..." : enabled ? "Switch off" : "Switch on"}
+          </button>
+        </div>
+      )}
 
       {/* Subscribers */}
       <div className="mt-6 flex items-center justify-between rounded-lg border border-line p-4">
@@ -243,6 +285,7 @@ export default function NewsletterAdmin() {
               <span className="font-semibold">{c.subject}</span>
               <span className="shrink-0 text-muted">
                 {new Date(c.sentAt).toLocaleDateString()} · {c.recipients} people
+                {c.status === "sending" ? " · sending..." : c.status === "cancelled" ? " · cancelled" : ""}
               </span>
             </li>
           ))}

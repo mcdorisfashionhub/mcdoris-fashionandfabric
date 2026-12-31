@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, FormEvent } from "react";
-import { subscribe } from "../lib/newsletter";
+import { useEffect, useState, FormEvent } from "react";
+import { newsletterOpen, subscribe } from "../lib/newsletter";
 
 export default function NewsletterForm({
   leftImage,
@@ -14,6 +14,12 @@ export default function NewsletterForm({
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState(false);
+  const [open, setOpen] = useState<boolean | null>(null);
+
+  // Show the form only while the shop has the newsletter switched on.
+  useEffect(() => {
+    newsletterOpen().then(setOpen);
+  }, []);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -35,6 +41,8 @@ export default function NewsletterForm({
       setSending(false);
     }
   }
+
+  if (!open) return null;
 
   return (
     <section className="relative overflow-hidden py-16 md:py-24">
@@ -60,7 +68,7 @@ export default function NewsletterForm({
         </p>
 
         {done ? (
-          <p className="mt-8 font-medium">Thank you for subscribing!</p>
+          <p className="mt-8 font-medium">Almost done! We sent you an email. Click the link in it to confirm your subscription.</p>
         ) : (
           <form onSubmit={handleSubmit} className="mt-8">
             <input

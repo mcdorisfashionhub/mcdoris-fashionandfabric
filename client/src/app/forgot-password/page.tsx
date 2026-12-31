@@ -29,7 +29,7 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <AuthShell title="Forgot Password">
+    <AuthShell page="login" title="Forgot Password">
       {sent ? (
         <p className="text-sm text-green-600">
           If an account exists for {email}, we sent an email with a link to
