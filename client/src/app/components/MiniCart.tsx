@@ -52,7 +52,7 @@ export default function MiniCart() {
                   <p className="text-sm text-muted">Size: {item.size}</p>
                   <p className="mt-1 text-sm">
                     {CURRENCY}
-                    {item.price.toLocaleString()}
+                    {item.price.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </p>
 
                   <div className="mt-auto flex items-center justify-between">

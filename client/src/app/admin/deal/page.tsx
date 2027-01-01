@@ -244,7 +244,7 @@ export default function AdminDealPage() {
                   <span className="flex-1 text-sm">{p.name}</span>
                   <span className="text-sm text-muted">
                     {CURRENCY}
-                    {p.price.toLocaleString()}
+                    {p.price.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </span>
                 </label>
               </li>

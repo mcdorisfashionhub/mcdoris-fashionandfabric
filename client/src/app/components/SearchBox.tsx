@@ -109,7 +109,7 @@ export default function SearchBox() {
               <span className="flex-1">{product.name}</span>
               <span>
                 {CURRENCY}
-                {product.price.toLocaleString()}
+                {product.price.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </span>
             </Link>
           ))}

@@ -32,12 +32,12 @@ export default function ProductCard({ product }: { product: Product }) {
       <div className="mt-1 flex items-center gap-2 text-sm">
         <span className="font-medium">
           {CURRENCY}
-          {product.price.toLocaleString()}
+          {product.price.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
         </span>
         {product.oldPrice && (
           <span className="text-muted line-through">
             {CURRENCY}
-            {product.oldPrice.toLocaleString()}
+            {product.oldPrice.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
           </span>
         )}
         {almostGone && (

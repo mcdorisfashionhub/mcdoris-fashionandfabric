@@ -25,12 +25,12 @@ export default function ProductDetails({ product }: { product: Product }) {
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <span className="text-2xl font-semibold">
           {CURRENCY}
-          {product.price.toLocaleString()}
+          {product.price.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
         </span>
         {product.oldPrice && (
           <span className="text-muted line-through">
             {CURRENCY}
-            {product.oldPrice.toLocaleString()}
+            {product.oldPrice.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
           </span>
         )}
         {savePercent > 0 && (

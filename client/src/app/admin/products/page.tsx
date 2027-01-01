@@ -146,7 +146,7 @@ export default function AdminProductsPage() {
                 <p className="text-xs text-muted">{p.category}</p>
                 <p className="text-sm">
                   {CURRENCY}
-                  {p.price.toLocaleString()}
+                  {p.price.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   <span className="ml-3 text-xs text-muted">
                     {p.soldOut ? "Sold out" : `${p.stock} in stock`}
                   </span>
