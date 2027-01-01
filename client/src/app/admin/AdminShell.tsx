@@ -14,8 +14,6 @@ const links = [
   { href: "/admin/instagram", label: "Instagram" },
   { href: "/admin/testimonials", label: "Testimonials" },
   { href: "/admin/site-images", label: "Site images" },
-  { href: "/admin/discounts", label: "Discount codes" },
-  { href: "/admin/orders", label: "Orders" },
   { href: "/admin/appointment", label: "Appointments" },
   { href: "/admin/order-settings", label: "Order On WhatsApp" },
   { href: "/admin/pages", label: "Pages Text"},

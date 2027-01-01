@@ -8,8 +8,6 @@ const sections = [
   { href: "/admin/instagram", title: "Instagram", text: "Pictures in the homepage strip." },
   { href: "/admin/testimonials", title: "Testimonials", text: "Real customer reviews." },
   { href: "/admin/site-images", title: "Site images", text: "Login, signup and newsletter pictures." },
-  { href: "/admin/discounts", title: "Discount codes", text: "Codes, percent off and expiry dates." },
-  { href: "/admin/orders", title: "Orders", text: "See orders and their payment status." },
     { href: "/admin/appointment", title: "Appointments", text: "The homepage booking section and its WhatsApp number." },
      { href: "/admin/order-settings", title: "Order on WhatsApp", text: "Change the number that customers order from." },
 { href: "/admin/pages", title: "Pages text", text: "Edit the about us, FAQ and returns text." },
